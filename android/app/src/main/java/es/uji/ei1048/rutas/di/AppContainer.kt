@@ -3,20 +3,25 @@ package es.uji.ei1048.rutas.di
 import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
+import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModelFactory
 import okhttp3.OkHttpClient
 
 /**
- * Contenedor de inyección de dependencias manual (Singleton).
+ * Contenedor de inyección de dependencias manual (patrón Singleton).
  *
  * Centraliza la creación de DataSources, repositorios, casos de uso y factorías
  * de ViewModels. Sin frameworks de DI (ver ARQUITECTURA.md, regla 6).
@@ -85,6 +90,33 @@ class AppContainer(
     val lugaresViewModelFactory: LugaresViewModelFactory by lazy {
         LugaresViewModelFactory(
             altaLugarPorCoordenadasUseCase = altaLugarPorCoordenadasUseCase,
+            obtenerUsuarioIdActual = sesionUsuarioIdProvider,
+        )
+    }
+
+    // --- Vehículos (HU11–HU16) ---
+    val vehiculosRemoteDataSource: VehiculosRemoteDataSource by lazy {
+        VehiculosRemoteDataSource(
+            client = okHttpClient,
+            supabaseUrl = supabaseUrl,
+            supabaseAnonKey = supabaseAnonKey,
+        )
+    }
+
+    val vehiculosRepository: VehiculosRepository by lazy {
+        VehiculosRepositoryImpl(
+            remoteDataSource = vehiculosRemoteDataSource,
+            authTokenProvider = authTokenProvider,
+        )
+    }
+
+    val altaVehiculoUseCase: AltaVehiculoUseCase by lazy {
+        AltaVehiculoUseCase(vehiculosRepository = vehiculosRepository)
+    }
+
+    val vehiculosViewModelFactory: VehiculosViewModelFactory by lazy {
+        VehiculosViewModelFactory(
+            altaVehiculoUseCase = altaVehiculoUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
     }
