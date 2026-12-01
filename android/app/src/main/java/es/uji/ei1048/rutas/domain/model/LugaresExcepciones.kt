@@ -14,8 +14,7 @@ class CoordenadasFueraDeRangoException(message: String = "Las coordenadas especi
 class LugarYaExisteException(message: String = "Ya existe un lugar con ese nombre registrado por el usuario") :
     LugaresException(message)
 
-class UsuarioNoAutenticadoException(message: String = "Acceso no autorizado: se requiere sesión activa") :
-    LugaresException(message)
+
 
 class FalloConexionServidorException(message: String = "Fallo de conexión con el servidor") :
     LugaresException(message)
