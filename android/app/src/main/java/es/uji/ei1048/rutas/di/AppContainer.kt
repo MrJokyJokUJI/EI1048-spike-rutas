@@ -2,12 +2,17 @@ package es.uji.ei1048.rutas.di
 
 import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
+import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
+import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
 import okhttp3.OkHttpClient
 
 /**
@@ -20,6 +25,8 @@ class AppContainer(
     val okHttpClient: OkHttpClient = OkHttpClient(),
     val supabaseUrl: String = BuildConfig.SUPABASE_URL,
     val supabaseAnonKey: String = BuildConfig.SUPABASE_ANON_KEY,
+    private val sesionUsuarioIdProvider: () -> String? = { "demo-user-id" },
+    private val authTokenProvider: () -> String? = { null },
 ) {
 
     // --- Autenticación (HU01–HU05) ---
@@ -52,6 +59,33 @@ class AppContainer(
             registrarUseCase = registrarUseCase,
             iniciarSesionUseCase = iniciarSesionUseCase,
             cerrarSesionUseCase = cerrarSesionUseCase,
+        )
+    }
+
+    // --- Lugares de interés (HU06–HU10) ---
+    val lugaresRemoteDataSource: LugaresRemoteDataSource by lazy {
+        LugaresRemoteDataSource(
+            client = okHttpClient,
+            supabaseUrl = supabaseUrl,
+            supabaseAnonKey = supabaseAnonKey,
+        )
+    }
+
+    val lugaresRepository: LugaresRepository by lazy {
+        LugaresRepositoryImpl(
+            remoteDataSource = lugaresRemoteDataSource,
+            authTokenProvider = authTokenProvider,
+        )
+    }
+
+    val altaLugarPorCoordenadasUseCase: AltaLugarPorCoordenadasUseCase by lazy {
+        AltaLugarPorCoordenadasUseCase(lugaresRepository = lugaresRepository)
+    }
+
+    val lugaresViewModelFactory: LugaresViewModelFactory by lazy {
+        LugaresViewModelFactory(
+            altaLugarPorCoordenadasUseCase = altaLugarPorCoordenadasUseCase,
+            obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
     }
 }

@@ -2,7 +2,9 @@ package es.uji.ei1048.rutas.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -21,6 +24,9 @@ import es.uji.ei1048.rutas.di.AppContainer
 import es.uji.ei1048.rutas.ui.feature.auth.AuthScreen
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModel
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.lugares.LugaresScreen
+import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModel
+import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
 
 /**
  * Todas las rutas de la aplicación se declaran aquí (constantes + NavHost).
@@ -29,6 +35,7 @@ import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 object Destinos {
     const val AUTH = "auth"
     const val INICIO = "inicio"
+    const val LUGARES = "lugares"
 }
 
 @Composable
@@ -56,7 +63,12 @@ fun AppNav(
         composable(Destinos.INICIO) {
             InicioScreen(
                 onVolver = { navController.navigate(Destinos.AUTH) },
+                onIrALugares = { navController.navigate(Destinos.LUGARES) },
             )
+        }
+
+        composable(Destinos.LUGARES) {
+            LugaresRoute(factory = container.lugaresViewModelFactory)
         }
     }
 }
@@ -81,6 +93,7 @@ fun AuthRoute(
 @Composable
 fun InicioScreen(
     onVolver: () -> Unit,
+    onIrALugares: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -88,9 +101,32 @@ fun InicioScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("RutasApp", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "RutasApp",
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = onIrALugares) {
+            Text("Alta de lugar por coordenadas (HU06)")
+        }
+        Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onVolver) {
             Text("Volver al registro")
         }
     }
+}
+
+@Composable
+fun LugaresRoute(
+    factory: LugaresViewModelFactory,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: LugaresViewModel = viewModel(factory = factory)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LugaresScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+    )
 }
