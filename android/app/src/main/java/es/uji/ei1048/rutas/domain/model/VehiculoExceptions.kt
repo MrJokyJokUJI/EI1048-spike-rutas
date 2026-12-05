@@ -13,10 +13,3 @@ class NombreVehiculoInvalidoException(
 class ConsumoVehiculoInvalidoException(
     message: String = "El consumo debe ser mayor que cero.",
 ) : IllegalArgumentException(message)
-
-/**
- * Excepción lanzada cuando se intenta realizar una operación sin una sesión de usuario activa.
- */
-class UsuarioNoAutenticadoException(
-    message: String = "Debe iniciar sesión para realizar esta operación.",
-) : IllegalStateException(message)
