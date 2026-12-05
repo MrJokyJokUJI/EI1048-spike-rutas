@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -67,7 +68,7 @@ fun AuthScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Registro", fontWeight = FontWeight.Bold) },
+                title = { Text("Acceso", fontWeight = FontWeight.Bold) },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -128,6 +129,14 @@ fun AuthScreen(
                 Text("Registrar")
             }
 
+            OutlinedButton(
+                onClick = { onEvent(AuthEvent.IniciarSesion) },
+                enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Iniciar sesión")
+            }
+
             state.sesion?.let { sesion ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -138,6 +147,13 @@ fun AuthScreen(
                         Text(sesion.email)
                         Button(onClick = onContinuar, modifier = Modifier.fillMaxWidth()) {
                             Text("Continuar")
+                        }
+                        OutlinedButton(
+                            onClick = { onEvent(AuthEvent.CerrarSesion) },
+                            enabled = !state.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Cerrar sesión")
                         }
                     }
                 }
