@@ -1,9 +1,6 @@
 package es.uji.ei1048.rutas.aceptacion
 
-import es.uji.ei1048.rutas.domain.model.ConsumoVehiculoInvalidoException
-import es.uji.ei1048.rutas.domain.model.NombreVehiculoInvalidoException
 import es.uji.ei1048.rutas.domain.model.TipoEnergia
-import es.uji.ei1048.rutas.domain.model.UsuarioNoAutenticadoException
 import es.uji.ei1048.rutas.domain.model.Vehiculo
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
@@ -13,6 +10,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 /**
  * Test de aceptación para HU11 - Alta de vehículo (ATDD).
@@ -22,7 +20,6 @@ import org.junit.Test
  * - E2: Servidor = Sí | Coche no registrado = No -> Registro con éxito = No
  * - E3: Servidor = No | Coche no registrado = Sí -> Registro con éxito = No
  */
-@RunWith(AndroidJUnit4::class)
 class Hu11AltaVehiculoTest {
 
     // Repositorio en memoria que actúa como SUT simulando el estado del servidor y los datos
