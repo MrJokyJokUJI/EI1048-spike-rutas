@@ -27,6 +27,9 @@ import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresScreen
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModel
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosScreen
+import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModel
+import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModelFactory
 
 /**
  * Todas las rutas de la aplicación se declaran aquí (constantes + NavHost).
@@ -36,6 +39,7 @@ object Destinos {
     const val AUTH = "auth"
     const val INICIO = "inicio"
     const val LUGARES = "lugares"
+    const val VEHICULOS = "vehiculos"
 }
 
 @Composable
@@ -64,11 +68,16 @@ fun AppNav(
             InicioScreen(
                 onVolver = { navController.navigate(Destinos.AUTH) },
                 onIrALugares = { navController.navigate(Destinos.LUGARES) },
+                onIrAVehiculos = { navController.navigate(Destinos.VEHICULOS) },
             )
         }
 
         composable(Destinos.LUGARES) {
             LugaresRoute(factory = container.lugaresViewModelFactory)
+        }
+
+        composable(Destinos.VEHICULOS) {
+            VehiculosRoute(factory = container.vehiculosViewModelFactory)
         }
     }
 }
@@ -94,6 +103,7 @@ fun AuthRoute(
 fun InicioScreen(
     onVolver: () -> Unit,
     onIrALugares: () -> Unit = {},
+    onIrAVehiculos: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -108,6 +118,10 @@ fun InicioScreen(
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = onIrALugares) {
             Text("Alta de lugar por coordenadas (HU06)")
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(onClick = onIrAVehiculos) {
+            Text("Dar de alta vehículo (HU11)")
         }
         Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onVolver) {
@@ -125,6 +139,21 @@ fun LugaresRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LugaresScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun VehiculosRoute(
+    factory: VehiculosViewModelFactory,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: VehiculosViewModel = viewModel(factory = factory)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    VehiculosScreen(
         state = state,
         onEvent = viewModel::onEvent,
         modifier = modifier,
