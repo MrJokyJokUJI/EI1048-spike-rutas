@@ -27,6 +27,9 @@ import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresScreen
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModel
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.rutasguardadas.RutasGuardadasScreen
+import es.uji.ei1048.rutas.ui.feature.rutasguardadas.RutasGuardadasViewModel
+import es.uji.ei1048.rutas.ui.feature.rutasguardadas.RutasGuardadasViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosScreen
 import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModel
 import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModelFactory
@@ -40,6 +43,7 @@ object Destinos {
     const val INICIO = "inicio"
     const val LUGARES = "lugares"
     const val VEHICULOS = "vehiculos"
+    const val RUTAS_GUARDADAS = "rutas_guardadas"
 }
 
 @Composable
@@ -69,6 +73,7 @@ fun AppNav(
                 onVolver = { navController.navigate(Destinos.AUTH) },
                 onIrALugares = { navController.navigate(Destinos.LUGARES) },
                 onIrAVehiculos = { navController.navigate(Destinos.VEHICULOS) },
+                onIrARutasGuardadas = { navController.navigate(Destinos.RUTAS_GUARDADAS) },
             )
         }
 
@@ -78,6 +83,10 @@ fun AppNav(
 
         composable(Destinos.VEHICULOS) {
             VehiculosRoute(factory = container.vehiculosViewModelFactory)
+        }
+
+        composable(Destinos.RUTAS_GUARDADAS) {
+            RutasGuardadasRoute(factory = container.rutasGuardadasViewModelFactory)
         }
     }
 }
@@ -104,6 +113,7 @@ fun InicioScreen(
     onVolver: () -> Unit,
     onIrALugares: () -> Unit = {},
     onIrAVehiculos: () -> Unit = {},
+    onIrARutasGuardadas: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -124,6 +134,10 @@ fun InicioScreen(
             Text("Dar de alta vehículo (HU11)")
         }
         Spacer(modifier = Modifier.height(12.dp))
+        Button(onClick = onIrARutasGuardadas) {
+            Text("Rutas guardadas (HU22)")
+        }
+        Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onVolver) {
             Text("Volver al registro")
         }
@@ -139,6 +153,21 @@ fun LugaresRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LugaresScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun RutasGuardadasRoute(
+    factory: RutasGuardadasViewModelFactory,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: RutasGuardadasViewModel = viewModel(factory = factory)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    RutasGuardadasScreen(
         state = state,
         onEvent = viewModel::onEvent,
         modifier = modifier,
