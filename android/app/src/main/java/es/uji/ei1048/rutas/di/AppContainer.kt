@@ -3,16 +3,20 @@ package es.uji.ei1048.rutas.di
 import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
+import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
@@ -119,5 +123,25 @@ class AppContainer(
             altaVehiculoUseCase = altaVehiculoUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
+    }
+
+    // --- Rutas guardadas (HU21–HU23) ---
+    val rutasRemoteDataSource: RutasRemoteDataSource by lazy {
+        RutasRemoteDataSource(
+            client = okHttpClient,
+            supabaseUrl = supabaseUrl,
+            supabaseAnonKey = supabaseAnonKey,
+        )
+    }
+
+    val rutasRepository: RutasRepository by lazy {
+        RutasRepositoryImpl(
+            remoteDataSource = rutasRemoteDataSource,
+            authTokenProvider = authTokenProvider,
+        )
+    }
+
+    val guardarRutaUseCase: GuardarRutaUseCase by lazy {
+        GuardarRutaUseCase(rutasRepository = rutasRepository)
     }
 }
