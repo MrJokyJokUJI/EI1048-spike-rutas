@@ -116,4 +116,40 @@ class VehiculosRemoteDataSource(
             cacheLocal.values.filter { it.usuarioId == usuarioId }
         }
     }
+
+    /**
+     * Elimina el vehículo y devuelve si existía (HU13).
+     *
+     * Un fallo del servidor se lanza como error: no se oculta con los datos locales,
+     * porque el usuario creería eliminado un vehículo que sigue en la base de datos.
+     */
+    suspend fun eliminarVehiculo(
+        usuarioId: String,
+        vehiculoId: String,
+        authToken: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+            val existe = cacheLocal[vehiculoId]?.usuarioId == usuarioId
+            if (existe) cacheLocal.remove(vehiculoId)
+            return@withContext existe
+        }
+
+        val request = Request.Builder()
+            .url("${supabaseUrl.trimEnd('/')}/rest/v1/vehiculo?id=eq.$vehiculoId&usuario_id=eq.$usuarioId")
+            .delete()
+            .addHeader("apikey", supabaseAnonKey)
+            .addHeader("Authorization", "Bearer ${authToken ?: supabaseAnonKey}")
+            .addHeader("Prefer", "return=representation")
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            val cuerpo = response.body?.string().orEmpty()
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            check(response.isSuccessful) { "Error en Supabase PostgREST (${response.code}): $cuerpo" }
+            cacheLocal.remove(vehiculoId)
+            json.decodeFromString<List<VehiculoDto>>(cuerpo).isNotEmpty()
+        }
+    }
 }

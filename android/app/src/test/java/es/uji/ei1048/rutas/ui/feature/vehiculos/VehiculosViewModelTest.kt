@@ -32,6 +32,11 @@ class VehiculosViewModelTest {
         override suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>> {
             return Result.success(listOfNotNull(ultimoVehiculo))
         }
+
+        override suspend fun eliminarVehiculo(usuarioId: String, vehiculoId: String): Result<Unit> {
+            ultimoVehiculo = null
+            return Result.success(Unit)
+        }
     }
 
     private val testDispatcher = StandardTestDispatcher()

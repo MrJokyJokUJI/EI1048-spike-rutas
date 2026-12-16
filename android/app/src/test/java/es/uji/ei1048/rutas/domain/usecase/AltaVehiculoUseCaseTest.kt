@@ -27,6 +27,11 @@ class AltaVehiculoUseCaseTest {
         override suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>> {
             return Result.success(listOfNotNull(ultimoVehiculoGuardado))
         }
+
+        override suspend fun eliminarVehiculo(usuarioId: String, vehiculoId: String): Result<Unit> {
+            ultimoVehiculoGuardado = null
+            return Result.success(Unit)
+        }
     }
 
     private lateinit var repository: FakeVehiculosRepository

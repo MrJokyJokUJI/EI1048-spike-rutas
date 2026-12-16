@@ -13,3 +13,10 @@ class NombreVehiculoInvalidoException(
 class ConsumoVehiculoInvalidoException(
     message: String = "El consumo debe ser mayor que cero.",
 ) : IllegalArgumentException(message)
+
+/**
+ * Excepción lanzada cuando el vehículo indicado no existe o no pertenece al usuario (HU13).
+ */
+class VehiculoNoEncontradoException(
+    message: String = "El vehículo no existe.",
+) : IllegalArgumentException(message)

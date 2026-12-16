@@ -21,6 +21,7 @@ import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CalcularRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
@@ -122,6 +123,10 @@ class AppContainer(
 
     val altaVehiculoUseCase: AltaVehiculoUseCase by lazy {
         AltaVehiculoUseCase(vehiculosRepository = vehiculosRepository)
+    }
+
+    val eliminarVehiculoUseCase: EliminarVehiculoUseCase by lazy {
+        EliminarVehiculoUseCase(vehiculosRepository = vehiculosRepository)
     }
 
     val vehiculosViewModelFactory: VehiculosViewModelFactory by lazy {

@@ -46,6 +46,11 @@ class Hu11AltaVehiculoTest {
         override suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>> {
             return Result.success(vehiculos.filter { it.usuarioId == usuarioId })
         }
+
+        override suspend fun eliminarVehiculo(usuarioId: String, vehiculoId: String): Result<Unit> {
+            vehiculos.removeAll { it.id == vehiculoId && it.usuarioId == usuarioId }
+            return Result.success(Unit)
+        }
     }
 
     private lateinit var repository: SUTFakeVehiculosRepository

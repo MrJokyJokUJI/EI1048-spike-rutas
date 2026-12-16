@@ -3,10 +3,13 @@ package es.uji.ei1048.rutas.data.repository
 import es.uji.ei1048.rutas.data.mapper.toDomain
 import es.uji.ei1048.rutas.data.mapper.toDto
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
+import es.uji.ei1048.rutas.domain.model.ServidorNoDisponibleException
 import es.uji.ei1048.rutas.domain.model.Vehiculo
+import es.uji.ei1048.rutas.domain.model.VehiculoNoEncontradoException
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 /**
  * Implementación del puerto [VehiculosRepository] (patrón Repository).
@@ -34,4 +37,16 @@ class VehiculosRepositoryImpl(
             listaDto.map { it.toDomain() }
         }
     }
+
+    override suspend fun eliminarVehiculo(usuarioId: String, vehiculoId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            try {
+                val eliminado = remoteDataSource.eliminarVehiculo(usuarioId, vehiculoId, authTokenProvider())
+                if (eliminado) Result.success(Unit) else Result.failure(VehiculoNoEncontradoException())
+            } catch (e: IOException) {
+                Result.failure(ServidorNoDisponibleException())
+            } catch (e: IllegalStateException) {
+                Result.failure(e)
+            }
+        }
 }

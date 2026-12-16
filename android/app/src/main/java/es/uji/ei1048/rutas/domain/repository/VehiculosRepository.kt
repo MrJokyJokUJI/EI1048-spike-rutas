@@ -21,4 +21,11 @@ interface VehiculosRepository {
      * Consulta la lista de vehículos dados de alta por el usuario (HU12).
      */
     suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>>
+
+    /**
+     * Elimina un vehículo del usuario (HU13).
+     *
+     * @return [Result.failure] si el vehículo no existe o el servidor no está disponible.
+     */
+    suspend fun eliminarVehiculo(usuarioId: String, vehiculoId: String): Result<Unit>
 }
