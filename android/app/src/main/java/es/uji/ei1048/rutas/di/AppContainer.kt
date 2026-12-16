@@ -18,6 +18,7 @@ import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.data.remote.ors.OrsDataSource
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.CalcularCosteUseCase
 import es.uji.ei1048.rutas.domain.usecase.CalcularRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
@@ -136,7 +137,7 @@ class AppContainer(
         )
     }
 
-    // --- Rutas / cálculo (HU17, HU20) ---
+    // --- Rutas / cálculo (HU17–HU20) ---
     val orsDataSource: OrsDataSource by lazy {
         OrsDataSource(client = okHttpClient)
     }
@@ -148,6 +149,8 @@ class AppContainer(
     val calcularRutaUseCase: CalcularRutaUseCase by lazy {
         CalcularRutaUseCase(calculoRutaRepository = calculoRutaRepository)
     }
+
+    val calcularCosteUseCase: CalcularCosteUseCase by lazy { CalcularCosteUseCase() }
 
     // --- Rutas guardadas (HU21–HU23) ---
     val rutasRemoteDataSource: RutasRemoteDataSource by lazy {
