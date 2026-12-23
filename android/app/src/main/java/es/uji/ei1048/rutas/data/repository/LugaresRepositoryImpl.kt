@@ -7,6 +7,7 @@ import es.uji.ei1048.rutas.domain.model.LugarInteres
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import es.uji.ei1048.rutas.BuildConfig
 
 /**
  * Implementación del puerto [LugaresRepository] (patrón Repository).
@@ -14,8 +15,11 @@ import kotlinx.coroutines.withContext
  * Aísla el dominio de los detalles de acceso a Supabase y conversión de DTOs.
  */
 class LugaresRepositoryImpl(
-    private val remoteDataSource: LugaresRemoteDataSource,
-    private val authTokenProvider: () -> String? = { null },
+    private val remoteDataSource: LugaresRemoteDataSource = LugaresRemoteDataSource(
+        supabaseUrl = BuildConfig.SUPABASE_URL,
+        supabaseAnonKey = BuildConfig.SUPABASE_ANON_KEY,
+    ),
+    private val authTokenProvider: () -> String? = { AuthRepositoryImpl.tokenActual() },
 ) : LugaresRepository {
 
     override suspend fun altaLugar(lugar: LugarInteres): Result<LugarInteres> = withContext(Dispatchers.IO) {

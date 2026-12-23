@@ -22,8 +22,20 @@ class AuthRepositoryImpl(
     private val remoteDataSource: AuthRemoteDataSource = AuthRemoteDataSource(),
 ) : AuthRepository {
 
-    @Volatile
-    private var sesion: Sesion? = null
+    companion object {
+        /** Sesión compartida para que repositorios construidos sin argumentos
+         * (p. ej. en pruebas de aceptación) envíen el JWT en las peticiones RLS. */
+        @Volatile
+        private var sesionCompartida: Sesion? = null
+
+        fun tokenActual(): String? = sesionCompartida?.token
+    }
+
+    private var sesion: Sesion?
+        get() = sesionCompartida
+        set(value) {
+            sesionCompartida = value
+        }
 
     override suspend fun registrar(email: String, password: String): Sesion = withContext(Dispatchers.IO) {
         try {

@@ -6,15 +6,19 @@ import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.CalculoRutaRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
+import es.uji.ei1048.rutas.domain.repository.CalculoRutaRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
+import es.uji.ei1048.rutas.data.remote.ors.OrsDataSource
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.CalcularRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
@@ -37,7 +41,7 @@ class AppContainer(
     val supabaseUrl: String = BuildConfig.SUPABASE_URL,
     val supabaseAnonKey: String = BuildConfig.SUPABASE_ANON_KEY,
     private val sesionUsuarioIdProvider: () -> String? = { "demo-user-id" },
-    private val authTokenProvider: () -> String? = { null },
+    private val authTokenProvider: () -> String? = { AuthRepositoryImpl.tokenActual() },
 ) {
 
     // --- Autenticación (HU01–HU05) ---
@@ -125,6 +129,19 @@ class AppContainer(
             altaVehiculoUseCase = altaVehiculoUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
+    }
+
+    // --- Rutas / cálculo (HU17, HU20) ---
+    val orsDataSource: OrsDataSource by lazy {
+        OrsDataSource(client = okHttpClient)
+    }
+
+    val calculoRutaRepository: CalculoRutaRepository by lazy {
+        CalculoRutaRepositoryImpl(orsDataSource = orsDataSource)
+    }
+
+    val calcularRutaUseCase: CalcularRutaUseCase by lazy {
+        CalcularRutaUseCase(calculoRutaRepository = calculoRutaRepository)
     }
 
     // --- Rutas guardadas (HU21–HU23) ---

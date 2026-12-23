@@ -165,7 +165,7 @@ class Hu17CalcularRutaTest {
         )
         assertEquals(
             "Faltan prerrequisitos: el origen y el destino deben estar dados de alta.",
-            excepcion.message,
+            excepcion?.message,
         )
 
         // AND: la base de datos se mantiene inalterada.
