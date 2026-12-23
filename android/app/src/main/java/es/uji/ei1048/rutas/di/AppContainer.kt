@@ -5,13 +5,17 @@ import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.CalculoRutaRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
+import es.uji.ei1048.rutas.domain.repository.CalculoRutaRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
+import es.uji.ei1048.rutas.data.remote.ors.OrsDataSource
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.CalcularRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
@@ -119,5 +123,18 @@ class AppContainer(
             altaVehiculoUseCase = altaVehiculoUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
+    }
+
+    // --- Rutas / cálculo (HU17, HU20) ---
+    val orsDataSource: OrsDataSource by lazy {
+        OrsDataSource(client = okHttpClient)
+    }
+
+    val calculoRutaRepository: CalculoRutaRepository by lazy {
+        CalculoRutaRepositoryImpl(orsDataSource = orsDataSource)
+    }
+
+    val calcularRutaUseCase: CalcularRutaUseCase by lazy {
+        CalcularRutaUseCase(calculoRutaRepository = calculoRutaRepository)
     }
 }
