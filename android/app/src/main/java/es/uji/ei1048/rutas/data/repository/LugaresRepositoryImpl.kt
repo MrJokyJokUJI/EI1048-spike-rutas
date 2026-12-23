@@ -19,7 +19,7 @@ class LugaresRepositoryImpl(
         supabaseUrl = BuildConfig.SUPABASE_URL,
         supabaseAnonKey = BuildConfig.SUPABASE_ANON_KEY,
     ),
-    private val authTokenProvider: () -> String? = { null },
+    private val authTokenProvider: () -> String? = { AuthRepositoryImpl.tokenActual() },
 ) : LugaresRepository {
 
     override suspend fun altaLugar(lugar: LugarInteres): Result<LugarInteres> = withContext(Dispatchers.IO) {

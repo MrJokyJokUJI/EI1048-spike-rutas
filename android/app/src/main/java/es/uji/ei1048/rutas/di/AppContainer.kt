@@ -35,7 +35,7 @@ class AppContainer(
     val supabaseUrl: String = BuildConfig.SUPABASE_URL,
     val supabaseAnonKey: String = BuildConfig.SUPABASE_ANON_KEY,
     private val sesionUsuarioIdProvider: () -> String? = { "demo-user-id" },
-    private val authTokenProvider: () -> String? = { null },
+    private val authTokenProvider: () -> String? = { AuthRepositoryImpl.tokenActual() },
 ) {
 
     // --- Autenticación (HU01–HU05) ---
