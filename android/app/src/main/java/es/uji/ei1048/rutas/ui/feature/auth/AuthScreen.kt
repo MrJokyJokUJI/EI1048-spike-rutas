@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +64,22 @@ fun AuthScreen(
             snackbarHostState.showSnackbar(mensaje)
             onEvent(AuthEvent.MensajeExitoDescartado)
         }
+    }
+
+    if (state.confirmandoEliminacion) {
+        AlertDialog(
+            onDismissRequest = { onEvent(AuthEvent.EliminarCuentaCancelada) },
+            title = { Text("Eliminar cuenta") },
+            text = { Text("Se borrarán tu cuenta y todos tus datos. No se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = { onEvent(AuthEvent.EliminarCuentaConfirmada) }) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onEvent(AuthEvent.EliminarCuentaCancelada) }) { Text("Cancelar") }
+            },
+        )
     }
 
     Scaffold(
@@ -154,6 +172,13 @@ fun AuthScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text("Cerrar sesión")
+                        }
+                        TextButton(
+                            onClick = { onEvent(AuthEvent.EliminarCuenta) },
+                            enabled = !state.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Eliminar cuenta", color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

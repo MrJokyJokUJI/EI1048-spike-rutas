@@ -12,6 +12,9 @@ sealed interface AuthEvent {
     data object Registrar : AuthEvent
     data object IniciarSesion : AuthEvent
     data object CerrarSesion : AuthEvent
+    data object EliminarCuenta : AuthEvent
+    data object EliminarCuentaConfirmada : AuthEvent
+    data object EliminarCuentaCancelada : AuthEvent
     data object ErrorDescartado : AuthEvent
     data object MensajeExitoDescartado : AuthEvent
 }

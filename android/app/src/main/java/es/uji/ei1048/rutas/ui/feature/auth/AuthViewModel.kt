@@ -3,6 +3,7 @@ package es.uji.ei1048.rutas.ui.feature.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarCuentaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ class AuthViewModel(
     private val registrarUseCase: RegistrarUseCase,
     private val iniciarSesionUseCase: IniciarSesionUseCase,
     private val cerrarSesionUseCase: CerrarSesionUseCase,
+    private val eliminarCuentaUseCase: EliminarCuentaUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthUiState())
@@ -36,6 +38,27 @@ class AuthViewModel(
             is AuthEvent.Registrar -> registrar()
             is AuthEvent.IniciarSesion -> iniciarSesion()
             is AuthEvent.CerrarSesion -> cerrarSesion()
+            is AuthEvent.EliminarCuenta -> _state.update { it.copy(confirmandoEliminacion = true) }
+            is AuthEvent.EliminarCuentaCancelada -> _state.update { it.copy(confirmandoEliminacion = false) }
+            is AuthEvent.EliminarCuentaConfirmada -> eliminarCuenta()
+        }
+    }
+
+    private fun eliminarCuenta() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null, confirmandoEliminacion = false) }
+            runCatching { eliminarCuentaUseCase() }
+                .onSuccess {
+                    _state.update { AuthUiState(mensajeExito = "Cuenta eliminada.") }
+                }
+                .onFailure { fallo ->
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = fallo.message ?: "Error desconocido al eliminar la cuenta.",
+                        )
+                    }
+                }
         }
     }
 

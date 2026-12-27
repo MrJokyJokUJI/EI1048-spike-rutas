@@ -13,6 +13,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 
 /**
  * Patrón Adapter: adapta Supabase Auth (GoTrue) al puerto [AuthRepository].
@@ -59,6 +60,22 @@ class AuthRemoteDataSource(
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw AuthException("Error al cerrar sesión en Supabase (${response.code})")
+            }
+        }
+    }
+
+    /** Llama a la función SQL `eliminar_cuenta` (migración 0004) con el token del usuario. */
+    suspend fun eliminarCuenta(token: String) = withContext(Dispatchers.IO) {
+        val request = peticionBase("/rest/v1/rpc/eliminar_cuenta")
+            .header("Authorization", "Bearer $token")
+            .post("{}".toRequestBody(jsonMediaType))
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            if (!response.isSuccessful) {
+                throw AuthException("Error al eliminar la cuenta en Supabase (${response.code})")
             }
         }
     }

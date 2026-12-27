@@ -39,6 +39,10 @@ class IniciarSesionUseCaseTest {
             sesion = null
         }
 
+        override suspend fun eliminarCuenta() {
+            sesion = null
+        }
+
         override suspend fun sesionActual(): Sesion? = sesion
     }
 

@@ -9,5 +9,9 @@ interface AuthRepository {
     suspend fun registrar(email: String, password: String): Sesion
     suspend fun iniciarSesion(email: String, password: String): Sesion
     suspend fun cerrarSesion()
+
+    /** Elimina la cuenta con la sesión iniciada y todos sus datos (HU04). */
+    suspend fun eliminarCuenta()
+
     suspend fun sesionActual(): Sesion?
 }

@@ -6,11 +6,13 @@ import es.uji.ei1048.rutas.domain.model.AuthException
 import es.uji.ei1048.rutas.domain.model.CredencialesInvalidasException
 import es.uji.ei1048.rutas.domain.model.EmailYaRegistradoException
 import es.uji.ei1048.rutas.domain.model.FormatoEmailInvalidoException
+import es.uji.ei1048.rutas.domain.model.ServidorNoDisponibleException
 import es.uji.ei1048.rutas.domain.model.Sesion
 import es.uji.ei1048.rutas.domain.model.SinSesionActivaException
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 /**
  * Implementación del puerto [AuthRepository] sobre Supabase Auth (patrón Repository).
@@ -63,6 +65,16 @@ class AuthRepositoryImpl(
     override suspend fun cerrarSesion() = withContext(Dispatchers.IO) {
         val actual = sesion ?: throw SinSesionActivaException()
         remoteDataSource.cerrarSesion(actual.token)
+        sesion = null
+    }
+
+    override suspend fun eliminarCuenta() = withContext(Dispatchers.IO) {
+        val actual = sesion ?: throw SinSesionActivaException()
+        try {
+            remoteDataSource.eliminarCuenta(actual.token)
+        } catch (e: IOException) {
+            throw ServidorNoDisponibleException()
+        }
         sesion = null
     }
 

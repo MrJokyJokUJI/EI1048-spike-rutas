@@ -22,6 +22,7 @@ import es.uji.ei1048.rutas.domain.usecase.CalcularCosteUseCase
 import es.uji.ei1048.rutas.domain.usecase.CalcularRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarCuentaUseCase
 import es.uji.ei1048.rutas.domain.usecase.EliminarVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
@@ -71,11 +72,16 @@ class AppContainer(
         CerrarSesionUseCase(authRepository = authRepository)
     }
 
+    val eliminarCuentaUseCase: EliminarCuentaUseCase by lazy {
+        EliminarCuentaUseCase(authRepository = authRepository)
+    }
+
     val authViewModelFactory: AuthViewModelFactory by lazy {
         AuthViewModelFactory(
             registrarUseCase = registrarUseCase,
             iniciarSesionUseCase = iniciarSesionUseCase,
             cerrarSesionUseCase = cerrarSesionUseCase,
+            eliminarCuentaUseCase = eliminarCuentaUseCase,
         )
     }
 
