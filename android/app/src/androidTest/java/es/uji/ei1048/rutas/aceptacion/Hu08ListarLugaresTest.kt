@@ -50,6 +50,8 @@ class Hu08ListarLugaresTest {
             }
             return Result.success(lugares.any { it.usuarioId == usuarioId && it.nombre.equals(nombre, ignoreCase = true) })
         }
+
+        override suspend fun sumarVisitas(lugarIds: List<String>): Result<Unit> = Result.success(Unit)
     }
 
     private lateinit var repository: SUTFakeLugaresRepository

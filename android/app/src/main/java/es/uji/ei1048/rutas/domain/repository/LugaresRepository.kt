@@ -10,4 +10,7 @@ interface LugaresRepository {
     suspend fun altaLugar(lugar: LugarInteres): Result<LugarInteres>
     suspend fun consultarLugares(usuarioId: String): Result<List<LugarInteres>>
     suspend fun existePorNombre(usuarioId: String, nombre: String): Result<Boolean>
+
+    /** Suma una visita a cada lugar indicado (HU10). */
+    suspend fun sumarVisitas(lugarIds: List<String>): Result<Unit>
 }

@@ -52,6 +52,8 @@ class Hu06AltaLugarCoordenadasTest {
             val existe = lugares.any { it.usuarioId == usuarioId && it.nombre.equals(nombre, ignoreCase = true) }
             return Result.success(existe)
         }
+
+        override suspend fun sumarVisitas(lugarIds: List<String>): Result<Unit> = Result.success(Unit)
     }
 
     private lateinit var repository: SUTFakeLugaresRepository

@@ -39,6 +39,8 @@ class AltaLugarPorCoordenadasUseCaseTest {
             falloSimulado?.let { return Result.failure(it) }
             return Result.success(guardados.any { it.usuarioId == usuarioId && it.nombre.equals(nombre, ignoreCase = true) })
         }
+
+        override suspend fun sumarVisitas(lugarIds: List<String>): Result<Unit> = Result.success(Unit)
     }
 
     private lateinit var repository: FakeLugaresRepository

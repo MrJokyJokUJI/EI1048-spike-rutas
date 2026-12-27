@@ -128,4 +128,34 @@ class LugaresRemoteDataSource(
         val lugares = consultarLugares(usuarioId = usuarioId, authToken = authToken)
         lugares.any { it.nombre.equals(nombre.trim(), ignoreCase = true) }
     }
+
+    /**
+     * Suma una visita a cada lugar con la función SQL `sumar_visitas` (migración 0005),
+     * que es atómica. Los fallos del servidor se lanzan como error, no se ocultan.
+     */
+    suspend fun sumarVisitas(
+        lugarIds: List<String>,
+        authToken: String? = null,
+    ) = withContext(Dispatchers.IO) {
+        if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+            cacheLocal.replaceAll { if (it.id in lugarIds) it.copy(visitas = it.visitas + 1) else it }
+            return@withContext
+        }
+
+        val request = Request.Builder()
+            .url("${supabaseUrl.trimEnd('/')}/rest/v1/rpc/sumar_visitas")
+            .post(json.encodeToString(mapOf("lugar_ids" to lugarIds)).toRequestBody(jsonMediaType))
+            .addHeader("apikey", supabaseAnonKey)
+            .addHeader("Authorization", "Bearer ${authToken ?: supabaseAnonKey}")
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            check(response.isSuccessful) {
+                "Error en Supabase PostgREST (${response.code}): ${response.body?.string()}"
+            }
+        }
+    }
 }

@@ -4,10 +4,12 @@ import es.uji.ei1048.rutas.data.mapper.toDomain
 import es.uji.ei1048.rutas.data.mapper.toDto
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.domain.model.LugarInteres
+import es.uji.ei1048.rutas.domain.model.ServidorNoDisponibleException
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import es.uji.ei1048.rutas.BuildConfig
+import java.io.IOException
 
 /**
  * Implementación del puerto [LugaresRepository] (patrón Repository).
@@ -41,6 +43,16 @@ class LugaresRepositoryImpl(
         runCatching {
             val token = authTokenProvider()
             remoteDataSource.existePorNombre(usuarioId = usuarioId, nombre = nombre, authToken = token)
+        }
+    }
+
+    override suspend fun sumarVisitas(lugarIds: List<String>): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(remoteDataSource.sumarVisitas(lugarIds = lugarIds, authToken = authTokenProvider()))
+        } catch (e: IOException) {
+            Result.failure(ServidorNoDisponibleException())
+        } catch (e: IllegalStateException) {
+            Result.failure(e)
         }
     }
 }

@@ -26,6 +26,7 @@ import es.uji.ei1048.rutas.domain.usecase.EliminarCuentaUseCase
 import es.uji.ei1048.rutas.domain.usecase.EliminarVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.RegistrarPasoPorLugaresUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
@@ -103,6 +104,10 @@ class AppContainer(
 
     val altaLugarPorCoordenadasUseCase: AltaLugarPorCoordenadasUseCase by lazy {
         AltaLugarPorCoordenadasUseCase(lugaresRepository = lugaresRepository)
+    }
+
+    val registrarPasoPorLugaresUseCase: RegistrarPasoPorLugaresUseCase by lazy {
+        RegistrarPasoPorLugaresUseCase(lugaresRepository = lugaresRepository)
     }
 
     val lugaresViewModelFactory: LugaresViewModelFactory by lazy {
