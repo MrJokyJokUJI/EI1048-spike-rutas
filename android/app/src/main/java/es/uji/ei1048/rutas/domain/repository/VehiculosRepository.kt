@@ -21,4 +21,19 @@ interface VehiculosRepository {
      * Consulta la lista de vehículos dados de alta por el usuario (HU12).
      */
     suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>>
+
+    /**
+     * Actualiza el último precio de carburante conocido (`precio_carburante`) de un vehículo (HU16).
+     *
+     * @return [Result.success] con el vehículo actualizado, o [Result.failure] con
+     * `VehiculoNoEncontradoException` si no existe, `ServidorNoDisponibleException` si falla la red
+     * o `IllegalArgumentException` si el precio no es positivo.
+     */
+    suspend fun actualizarPrecioCarburante(
+        usuarioId: String,
+        vehiculoId: String,
+        precio: Double,
+    ): Result<Vehiculo> = Result.failure(
+        UnsupportedOperationException("actualizarPrecioCarburante no implementado"),
+    )
 }

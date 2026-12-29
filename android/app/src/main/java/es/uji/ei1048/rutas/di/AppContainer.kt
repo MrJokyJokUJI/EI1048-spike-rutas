@@ -1,21 +1,26 @@
 package es.uji.ei1048.rutas.di
 
 import es.uji.ei1048.rutas.BuildConfig
+import es.uji.ei1048.rutas.data.remote.combustible.PrecioCarburanteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.PrecioCarburanteRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.repository.PrecioCarburanteRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
+import es.uji.ei1048.rutas.domain.usecase.ActualizarPrecioCarburanteUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.ConsultarPrecioCarburanteUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
@@ -124,6 +129,29 @@ class AppContainer(
         VehiculosViewModelFactory(
             altaVehiculoUseCase = altaVehiculoUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
+        )
+    }
+
+    val precioCarburanteDataSource: PrecioCarburanteDataSource by lazy {
+        PrecioCarburanteDataSource(
+            client = okHttpClient,
+            apiKey = BuildConfig.COMBUSTIBLE_API_KEY,
+            baseUrl = BuildConfig.COMBUSTIBLE_URL,
+        )
+    }
+
+    val precioCarburanteRepository: PrecioCarburanteRepository by lazy {
+        PrecioCarburanteRepositoryImpl(dataSource = precioCarburanteDataSource)
+    }
+
+    val consultarPrecioCarburanteUseCase: ConsultarPrecioCarburanteUseCase by lazy {
+        ConsultarPrecioCarburanteUseCase(vehiculosRepository = vehiculosRepository)
+    }
+
+    val actualizarPrecioCarburanteUseCase: ActualizarPrecioCarburanteUseCase by lazy {
+        ActualizarPrecioCarburanteUseCase(
+            vehiculosRepository = vehiculosRepository,
+            precioCarburanteRepository = precioCarburanteRepository,
         )
     }
 
