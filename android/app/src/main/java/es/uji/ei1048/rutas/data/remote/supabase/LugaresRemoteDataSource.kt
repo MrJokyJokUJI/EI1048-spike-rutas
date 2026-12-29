@@ -9,6 +9,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
@@ -17,9 +18,11 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Patrón Adapter: conecta y adapta las operaciones de lugares de interés
  * a la API PostgREST de Supabase (tabla `lugar_interes`).
  *
- * Usa OkHttp y kotlinx.serialization en [Dispatchers.IO]. Si no hay URL/key
- * configuradas en `local.properties`, opera sobre memoria local para permitir
- * probar la demo de interfaz sin necesidad de configuración previa.
+ * Usa OkHttp y kotlinx.serialization en [Dispatchers.IO]. Si el servidor no
+ * responde o devuelve un error 5xx se lanza [IOException] para que el
+ * repositorio lo traduzca a un error de dominio; no se ocultan los fallos con
+ * datos locales. Solo si no hay URL/key configuradas en `local.properties`
+ * opera en memoria (modo demo).
  */
 class LugaresRemoteDataSource(
     private val client: OkHttpClient = OkHttpClient(),
@@ -35,8 +38,11 @@ class LugaresRemoteDataSource(
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
-    // Almacén en memoria para modo demo/offline o fallback
+    // Almacén en memoria solo para el modo demo sin Supabase configurado
     private val cacheLocal = CopyOnWriteArrayList<LugarInteresDto>()
+
+    private val sinConfigurar: Boolean
+        get() = supabaseUrl.isBlank() || supabaseAnonKey.isBlank()
 
     suspend fun altaLugar(
         dto: LugarInteresDto,
@@ -45,7 +51,7 @@ class LugaresRemoteDataSource(
         val lugarId = dto.id ?: UUID.randomUUID().toString()
         val dtoConId = dto.copy(id = lugarId)
 
-        if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+        if (sinConfigurar) {
             cacheLocal.removeAll { it.id == lugarId }
             cacheLocal.add(dtoConId)
             return@withContext dtoConId
@@ -64,24 +70,12 @@ class LugaresRemoteDataSource(
             .addHeader("Prefer", "return=representation")
             .build()
 
-        try {
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw IOException("Error en Supabase PostgREST (${response.code}): ${response.body?.string()}")
-                }
-                val responseBody = response.body?.string().orEmpty()
-                val parsed = runCatching {
-                    json.decodeFromString<List<LugarInteresDto>>(responseBody)
-                }.getOrNull()
-                val resultado = parsed?.firstOrNull() ?: dtoConId
-                cacheLocal.removeAll { it.id == resultado.id }
-                cacheLocal.add(resultado)
-                resultado
-            }
-        } catch (_: Exception) {
-            cacheLocal.removeAll { it.id == lugarId }
-            cacheLocal.add(dtoConId)
-            dtoConId
+        client.newCall(request).execute().use { response ->
+            val responseBody = comprobarRespuesta(response)
+            val parsed = runCatching {
+                json.decodeFromString<List<LugarInteresDto>>(responseBody)
+            }.getOrNull()
+            parsed?.firstOrNull() ?: dtoConId
         }
     }
 
@@ -89,7 +83,7 @@ class LugaresRemoteDataSource(
         usuarioId: String,
         authToken: String? = null,
     ): List<LugarInteresDto> = withContext(Dispatchers.IO) {
-        if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+        if (sinConfigurar) {
             return@withContext cacheLocal.filter { it.usuarioId == usuarioId }
         }
 
@@ -104,19 +98,9 @@ class LugaresRemoteDataSource(
             .addHeader("Accept", "application/json")
             .build()
 
-        try {
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    return@withContext cacheLocal.filter { it.usuarioId == usuarioId }
-                }
-                val responseBody = response.body?.string().orEmpty()
-                val lista = json.decodeFromString<List<LugarInteresDto>>(responseBody)
-                cacheLocal.removeAll { it.usuarioId == usuarioId }
-                cacheLocal.addAll(lista)
-                lista
-            }
-        } catch (_: Exception) {
-            cacheLocal.filter { it.usuarioId == usuarioId }
+        client.newCall(request).execute().use { response ->
+            val responseBody = comprobarRespuesta(response)
+            json.decodeFromString<List<LugarInteresDto>>(responseBody)
         }
     }
 
@@ -127,5 +111,16 @@ class LugaresRemoteDataSource(
     ): Boolean = withContext(Dispatchers.IO) {
         val lugares = consultarLugares(usuarioId = usuarioId, authToken = authToken)
         lugares.any { it.nombre.equals(nombre.trim(), ignoreCase = true) }
+    }
+
+    private fun comprobarRespuesta(response: Response): String {
+        val cuerpo = response.body?.string().orEmpty()
+        if (response.code >= 500) {
+            throw IOException("Supabase no disponible (${response.code})")
+        }
+        if (!response.isSuccessful) {
+            throw IllegalStateException("Error en Supabase PostgREST (${response.code}): $cuerpo")
+        }
+        return cuerpo
     }
 }
