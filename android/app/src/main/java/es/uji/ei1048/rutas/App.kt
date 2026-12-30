@@ -17,6 +17,6 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer()
+        container = AppContainer(context = applicationContext)
     }
 }

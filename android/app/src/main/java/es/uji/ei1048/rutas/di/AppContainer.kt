@@ -1,22 +1,27 @@
 package es.uji.ei1048.rutas.di
 
+import android.content.Context
 import es.uji.ei1048.rutas.BuildConfig
+import es.uji.ei1048.rutas.data.local.PreferenciasLocalDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.PreferenciasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.repository.PreferenciasRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.EstablecerVehiculoPorDefectoUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
@@ -38,6 +43,7 @@ class AppContainer(
     val supabaseAnonKey: String = BuildConfig.SUPABASE_ANON_KEY,
     private val sesionUsuarioIdProvider: () -> String? = { "demo-user-id" },
     private val authTokenProvider: () -> String? = { null },
+    private val context: Context? = null,
 ) {
 
     // --- Autenticación (HU01–HU05) ---
@@ -155,6 +161,25 @@ class AppContainer(
         RutasGuardadasViewModelFactory(
             consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
+        )
+    }
+
+    // --- Preferencias (HU26–HU28) ---
+    val preferenciasLocalDataSource: PreferenciasLocalDataSource by lazy {
+        val appContext = checkNotNull(context) {
+            "AppContainer requiere un Context de Android para inicializar PreferenciasLocalDataSource"
+        }
+        PreferenciasLocalDataSource(appContext)
+    }
+
+    val preferenciasRepository: PreferenciasRepository by lazy {
+        PreferenciasRepositoryImpl(localDataSource = preferenciasLocalDataSource)
+    }
+
+    val establecerVehiculoPorDefectoUseCase: EstablecerVehiculoPorDefectoUseCase by lazy {
+        EstablecerVehiculoPorDefectoUseCase(
+            preferenciasRepository = preferenciasRepository,
+            vehiculosRepository = vehiculosRepository,
         )
     }
 }
