@@ -2,14 +2,17 @@ package es.uji.ei1048.rutas.di
 
 import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
+import es.uji.ei1048.rutas.data.remote.supabase.FavoritosRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.FavoritosRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
+import es.uji.ei1048.rutas.domain.repository.FavoritosRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
@@ -19,6 +22,7 @@ import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.MarcarFavoritoUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
@@ -156,5 +160,25 @@ class AppContainer(
             consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
+    }
+
+    // --- Favoritos (HU25) ---
+    val favoritosRemoteDataSource: FavoritosRemoteDataSource by lazy {
+        FavoritosRemoteDataSource(
+            client = okHttpClient,
+            supabaseUrl = supabaseUrl,
+            supabaseAnonKey = supabaseAnonKey,
+        )
+    }
+
+    val favoritosRepository: FavoritosRepository by lazy {
+        FavoritosRepositoryImpl(
+            remoteDataSource = favoritosRemoteDataSource,
+            authTokenProvider = authTokenProvider,
+        )
+    }
+
+    val marcarFavoritoUseCase: MarcarFavoritoUseCase by lazy {
+        MarcarFavoritoUseCase(favoritosRepository = favoritosRepository)
     }
 }
