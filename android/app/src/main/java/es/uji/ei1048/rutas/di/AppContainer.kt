@@ -17,6 +17,7 @@ import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarLugarUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
@@ -91,6 +92,10 @@ class AppContainer(
 
     val altaLugarPorCoordenadasUseCase: AltaLugarPorCoordenadasUseCase by lazy {
         AltaLugarPorCoordenadasUseCase(lugaresRepository = lugaresRepository)
+    }
+
+    val eliminarLugarUseCase: EliminarLugarUseCase by lazy {
+        EliminarLugarUseCase(lugaresRepository = lugaresRepository)
     }
 
     val lugaresViewModelFactory: LugaresViewModelFactory by lazy {

@@ -128,4 +128,39 @@ class LugaresRemoteDataSource(
         val lugares = consultarLugares(usuarioId = usuarioId, authToken = authToken)
         lugares.any { it.nombre.equals(nombre.trim(), ignoreCase = true) }
     }
+
+    /**
+     * Elimina el lugar de interés en Supabase y devuelve si existía (HU09).
+     *
+     * Un fallo del servidor se propaga como error y nunca se oculta con datos locales.
+     */
+    suspend fun eliminarLugar(
+        usuarioId: String,
+        lugarId: String,
+        authToken: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+            return@withContext cacheLocal.removeAll { it.id == lugarId && it.usuarioId == usuarioId }
+        }
+
+        val request = Request.Builder()
+            .url("${supabaseUrl.trimEnd('/')}/rest/v1/lugar_interes?id=eq.$lugarId&usuario_id=eq.$usuarioId")
+            .delete()
+            .addHeader("apikey", supabaseAnonKey)
+            .addHeader("Authorization", "Bearer ${authToken ?: supabaseAnonKey}")
+            .addHeader("Prefer", "return=representation")
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            val cuerpo = response.body?.string().orEmpty()
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            if (!response.isSuccessful) {
+                throw IllegalStateException("Error en Supabase PostgREST (${response.code}): $cuerpo")
+            }
+            cacheLocal.removeAll { it.id == lugarId && it.usuarioId == usuarioId }
+            json.decodeFromString<List<LugarInteresDto>>(cuerpo).isNotEmpty()
+        }
+    }
 }

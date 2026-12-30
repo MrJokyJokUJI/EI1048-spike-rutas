@@ -10,4 +10,5 @@ interface LugaresRepository {
     suspend fun altaLugar(lugar: LugarInteres): Result<LugarInteres>
     suspend fun consultarLugares(usuarioId: String): Result<List<LugarInteres>>
     suspend fun existePorNombre(usuarioId: String, nombre: String): Result<Boolean>
+    suspend fun eliminarLugar(usuarioId: String, lugarId: String): Result<Unit>
 }
