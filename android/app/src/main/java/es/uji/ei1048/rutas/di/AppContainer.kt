@@ -16,6 +16,7 @@ import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.ConsultarKmVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
@@ -118,6 +119,10 @@ class AppContainer(
 
     val altaVehiculoUseCase: AltaVehiculoUseCase by lazy {
         AltaVehiculoUseCase(vehiculosRepository = vehiculosRepository)
+    }
+
+    val consultarKmVehiculoUseCase: ConsultarKmVehiculoUseCase by lazy {
+        ConsultarKmVehiculoUseCase(vehiculosRepository = vehiculosRepository)
     }
 
     val vehiculosViewModelFactory: VehiculosViewModelFactory by lazy {
