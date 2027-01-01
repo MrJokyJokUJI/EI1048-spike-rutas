@@ -21,4 +21,14 @@ interface VehiculosRepository {
      * Consulta la lista de vehículos dados de alta por el usuario (HU12).
      */
     suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>>
+
+    /**
+     * Actualiza los datos de un vehículo existente del usuario (HU14).
+     *
+     * @param vehiculo Entidad de dominio validada con los datos actualizados.
+     * @return [Result.success] con el vehículo actualizado o [Result.failure] si ocurre un error.
+     */
+    suspend fun actualizarVehiculo(vehiculo: Vehiculo): Result<Vehiculo> = Result.failure(
+        UnsupportedOperationException("actualizarVehiculo no implementado"),
+    )
 }
