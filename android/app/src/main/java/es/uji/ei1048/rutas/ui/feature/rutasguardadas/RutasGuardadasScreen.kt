@@ -47,14 +47,22 @@ fun RutasGuardadasScreen(
             }
             state.rutas.isEmpty() -> Text("Todavía no tienes rutas guardadas.")
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.rutas, key = { it.id ?: it.nombre }) { ruta -> TarjetaRuta(ruta) }
+                items(state.rutas, key = { it.id ?: it.nombre }) { ruta ->
+                    TarjetaRuta(
+                        ruta = ruta,
+                        onEliminar = { ruta.id?.let { id -> onEvent(RutasGuardadasEvent.Eliminar(id)) } },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TarjetaRuta(ruta: RutaGuardada) {
+private fun TarjetaRuta(
+    ruta: RutaGuardada,
+    onEliminar: () -> Unit,
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(text = ruta.nombre, style = MaterialTheme.typography.titleMedium)
@@ -68,6 +76,11 @@ private fun TarjetaRuta(ruta: RutaGuardada) {
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (ruta.id != null) {
+                TextButton(onClick = onEliminar) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            }
         }
     }
 }

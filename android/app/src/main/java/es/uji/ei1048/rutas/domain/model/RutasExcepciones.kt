@@ -8,5 +8,8 @@ sealed class RutasException(message: String) : Exception(message)
 class TrayectoInvalidoException(message: String = "Coordenadas o trayecto de la ruta inválidos") :
     RutasException(message)
 
+class RutaNoEncontradaException(message: String = "La ruta guardada no existe") :
+    RutasException(message)
+
 class ServidorNoDisponibleException(message: String = "Servidor no disponible") :
     RutasException(message)

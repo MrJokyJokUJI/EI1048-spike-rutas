@@ -23,6 +23,7 @@ import es.uji.ei1048.rutas.domain.usecase.ConsultarHistorialUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarKmVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarVehiculosUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarRutaGuardadaUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
@@ -167,9 +168,14 @@ class AppContainer(
         ConsultarRutasGuardadasUseCase(rutasRepository = rutasRepository)
     }
 
+    val eliminarRutaGuardadaUseCase: EliminarRutaGuardadaUseCase by lazy {
+        EliminarRutaGuardadaUseCase(rutasRepository = rutasRepository)
+    }
+
     val rutasGuardadasViewModelFactory: RutasGuardadasViewModelFactory by lazy {
         RutasGuardadasViewModelFactory(
             consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
+            eliminarRutaGuardadaUseCase = eliminarRutaGuardadaUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
     }

@@ -5,5 +5,6 @@ package es.uji.ei1048.rutas.ui.feature.rutasguardadas
  */
 sealed interface RutasGuardadasEvent {
     data object Cargar : RutasGuardadasEvent
+    data class Eliminar(val rutaId: String) : RutasGuardadasEvent
     data object ErrorDescartado : RutasGuardadasEvent
 }

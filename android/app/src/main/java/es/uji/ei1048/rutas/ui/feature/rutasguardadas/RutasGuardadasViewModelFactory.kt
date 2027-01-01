@@ -3,6 +3,7 @@ package es.uji.ei1048.rutas.ui.feature.rutasguardadas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
+import es.uji.ei1048.rutas.domain.usecase.EliminarRutaGuardadaUseCase
 
 /**
  * Patrón Factory: construye [RutasGuardadasViewModel] con sus dependencias
@@ -10,6 +11,7 @@ import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
  */
 class RutasGuardadasViewModelFactory(
     private val consultarRutasGuardadasUseCase: ConsultarRutasGuardadasUseCase,
+    private val eliminarRutaGuardadaUseCase: EliminarRutaGuardadaUseCase? = null,
     private val obtenerUsuarioIdActual: () -> String? = { null },
 ) : ViewModelProvider.Factory {
 
@@ -18,6 +20,7 @@ class RutasGuardadasViewModelFactory(
         if (modelClass.isAssignableFrom(RutasGuardadasViewModel::class.java)) {
             return RutasGuardadasViewModel(
                 consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
+                eliminarRutaGuardadaUseCase = eliminarRutaGuardadaUseCase,
                 obtenerUsuarioIdActual = obtenerUsuarioIdActual,
             ) as T
         }

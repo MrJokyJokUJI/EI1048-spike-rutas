@@ -3,6 +3,7 @@ package es.uji.ei1048.rutas.data.repository
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.domain.model.Punto
 import es.uji.ei1048.rutas.domain.model.RutaGuardada
+import es.uji.ei1048.rutas.domain.model.RutaNoEncontradaException
 import es.uji.ei1048.rutas.domain.model.ServidorNoDisponibleException
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
@@ -104,6 +105,45 @@ class RutasRepositoryImplTest {
 
         val resultado = repository.guardarRuta(ruta)
 
+        assertTrue(resultado.exceptionOrNull() is ServidorNoDisponibleException)
+    }
+
+    @Test
+    fun `eliminarRutaGuardada envia DELETE y devuelve exito si se borra`() = runBlocking {
+        servidor.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"id":"r1","usuario_id":"usuario-1","origen":"Castellón","destino":"Valencia","modo":"COCHE",
+                   "distancia_km":74.0,"duracion_min":55.0,"trayecto":[]}]""",
+            ),
+        )
+
+        val resultado = repository.eliminarRutaGuardada("usuario-1", "r1")
+
+        assertTrue(resultado.isSuccess)
+        val peticion = servidor.takeRequest()
+        assertEquals("DELETE", peticion.method)
+        assertTrue(peticion.path!!.contains("id=eq.r1"))
+        assertTrue(peticion.path!!.contains("usuario_id=eq.usuario-1"))
+        assertEquals("return=representation", peticion.getHeader("Prefer"))
+    }
+
+    @Test
+    fun `eliminarRutaGuardada devuelve RutaNoEncontradaException si no se borra ninguna fila`() = runBlocking {
+        servidor.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+
+        val resultado = repository.eliminarRutaGuardada("usuario-1", "inexistente")
+
+        assertTrue(resultado.isFailure)
+        assertTrue(resultado.exceptionOrNull() is RutaNoEncontradaException)
+    }
+
+    @Test
+    fun `eliminarRutaGuardada con error 503 devuelve ServidorNoDisponibleException`() = runBlocking {
+        servidor.enqueue(MockResponse().setResponseCode(503))
+
+        val resultado = repository.eliminarRutaGuardada("usuario-1", "r1")
+
+        assertTrue(resultado.isFailure)
         assertTrue(resultado.exceptionOrNull() is ServidorNoDisponibleException)
     }
 }

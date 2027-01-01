@@ -84,6 +84,27 @@ class RutasRemoteDataSource(
         }
     }
 
+    suspend fun eliminarRutaGuardada(
+        usuarioId: String,
+        rutaId: String,
+        authToken: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (sinConfigurar) {
+            return@withContext memoria.removeIf { it.id == rutaId && it.usuarioId == usuarioId }
+        }
+
+        val request = peticion("/rest/v1/ruta_guardada?id=eq.$rutaId&usuario_id=eq.$usuarioId", authToken)
+            .delete()
+            .addHeader("Accept", "application/json")
+            .addHeader("Prefer", "return=representation")
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            val cuerpo = comprobarRespuesta(response)
+            json.decodeFromString<List<RutaGuardadaDto>>(cuerpo).isNotEmpty()
+        }
+    }
+
     private fun peticion(ruta: String, authToken: String?): Request.Builder =
         Request.Builder()
             .url("${supabaseUrl.trimEnd('/')}$ruta")
