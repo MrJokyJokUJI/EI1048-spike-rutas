@@ -2,26 +2,31 @@ package es.uji.ei1048.rutas.di
 
 import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
+import es.uji.ei1048.rutas.data.remote.supabase.HistorialRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.HistorialRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
+import es.uji.ei1048.rutas.domain.repository.HistorialRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
+import es.uji.ei1048.rutas.domain.usecase.ConsultarHistorialUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarRutasGuardadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarVehiculosUseCase
 import es.uji.ei1048.rutas.domain.usecase.GuardarRutaUseCase
 import es.uji.ei1048.rutas.domain.usecase.IniciarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.RegistrarUseCase
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.historial.HistorialViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.rutasguardadas.RutasGuardadasViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.vehiculos.VehiculosViewModelFactory
@@ -160,6 +165,33 @@ class AppContainer(
     val rutasGuardadasViewModelFactory: RutasGuardadasViewModelFactory by lazy {
         RutasGuardadasViewModelFactory(
             consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
+            obtenerUsuarioIdActual = sesionUsuarioIdProvider,
+        )
+    }
+
+    // --- Historial de rutas realizadas (HU24) ---
+    val historialRemoteDataSource: HistorialRemoteDataSource by lazy {
+        HistorialRemoteDataSource(
+            client = okHttpClient,
+            supabaseUrl = supabaseUrl,
+            supabaseAnonKey = supabaseAnonKey,
+        )
+    }
+
+    val historialRepository: HistorialRepository by lazy {
+        HistorialRepositoryImpl(
+            remoteDataSource = historialRemoteDataSource,
+            authTokenProvider = authTokenProvider,
+        )
+    }
+
+    val consultarHistorialUseCase: ConsultarHistorialUseCase by lazy {
+        ConsultarHistorialUseCase(historialRepository = historialRepository)
+    }
+
+    val historialViewModelFactory: HistorialViewModelFactory by lazy {
+        HistorialViewModelFactory(
+            consultarHistorialUseCase = consultarHistorialUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
     }

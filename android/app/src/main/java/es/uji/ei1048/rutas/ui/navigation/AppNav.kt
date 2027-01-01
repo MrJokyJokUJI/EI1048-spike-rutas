@@ -24,6 +24,9 @@ import es.uji.ei1048.rutas.di.AppContainer
 import es.uji.ei1048.rutas.ui.feature.auth.AuthScreen
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModel
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
+import es.uji.ei1048.rutas.ui.feature.historial.HistorialScreen
+import es.uji.ei1048.rutas.ui.feature.historial.HistorialViewModel
+import es.uji.ei1048.rutas.ui.feature.historial.HistorialViewModelFactory
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresScreen
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModel
 import es.uji.ei1048.rutas.ui.feature.lugares.LugaresViewModelFactory
@@ -44,6 +47,7 @@ object Destinos {
     const val LUGARES = "lugares"
     const val VEHICULOS = "vehiculos"
     const val RUTAS_GUARDADAS = "rutas_guardadas"
+    const val HISTORIAL = "historial"
 }
 
 @Composable
@@ -74,6 +78,7 @@ fun AppNav(
                 onIrALugares = { navController.navigate(Destinos.LUGARES) },
                 onIrAVehiculos = { navController.navigate(Destinos.VEHICULOS) },
                 onIrARutasGuardadas = { navController.navigate(Destinos.RUTAS_GUARDADAS) },
+                onIrAHistorial = { navController.navigate(Destinos.HISTORIAL) },
             )
         }
 
@@ -87,6 +92,10 @@ fun AppNav(
 
         composable(Destinos.RUTAS_GUARDADAS) {
             RutasGuardadasRoute(factory = container.rutasGuardadasViewModelFactory)
+        }
+
+        composable(Destinos.HISTORIAL) {
+            HistorialRoute(factory = container.historialViewModelFactory)
         }
     }
 }
@@ -114,6 +123,7 @@ fun InicioScreen(
     onIrALugares: () -> Unit = {},
     onIrAVehiculos: () -> Unit = {},
     onIrARutasGuardadas: () -> Unit = {},
+    onIrAHistorial: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -136,6 +146,10 @@ fun InicioScreen(
         Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onIrARutasGuardadas) {
             Text("Rutas guardadas (HU22)")
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(onClick = onIrAHistorial) {
+            Text("Historial de rutas (HU24)")
         }
         Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onVolver) {
@@ -183,6 +197,21 @@ fun VehiculosRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     VehiculosScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun HistorialRoute(
+    factory: HistorialViewModelFactory,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: HistorialViewModel = viewModel(factory = factory)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    HistorialScreen(
         state = state,
         onEvent = viewModel::onEvent,
         modifier = modifier,
