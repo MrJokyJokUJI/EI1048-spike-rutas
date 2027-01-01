@@ -134,7 +134,6 @@ class AppContainer(
     val consultarKmVehiculoUseCase: ConsultarKmVehiculoUseCase by lazy {
         ConsultarKmVehiculoUseCase(vehiculosRepository = vehiculosRepository)
     }
-    }
 
     val vehiculosViewModelFactory: VehiculosViewModelFactory by lazy {
         VehiculosViewModelFactory(
