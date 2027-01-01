@@ -12,6 +12,7 @@ sealed interface VehiculosEvent {
     data class TipoEnergiaCambiado(val tipo: TipoEnergia) : VehiculosEvent
     data class ConsumoCambiado(val consumo: String) : VehiculosEvent
     data object GuardarVehiculo : VehiculosEvent
+    data object CargarVehiculos : VehiculosEvent
     data object ErrorDescartado : VehiculosEvent
     data object MensajeExitoDescartado : VehiculosEvent
 }

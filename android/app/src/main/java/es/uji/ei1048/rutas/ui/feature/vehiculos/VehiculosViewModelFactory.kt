@@ -3,6 +3,7 @@ package es.uji.ei1048.rutas.ui.feature.vehiculos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.ConsultarVehiculosUseCase
 
 /**
  * Patrón Factory: Fábrica para construir [VehiculosViewModel] con sus dependencias
@@ -10,6 +11,7 @@ import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
  */
 class VehiculosViewModelFactory(
     private val altaVehiculoUseCase: AltaVehiculoUseCase,
+    private val consultarVehiculosUseCase: ConsultarVehiculosUseCase? = null,
     private val obtenerUsuarioIdActual: () -> String? = { "demo-user-id" },
 ) : ViewModelProvider.Factory {
 
@@ -18,6 +20,7 @@ class VehiculosViewModelFactory(
         if (modelClass.isAssignableFrom(VehiculosViewModel::class.java)) {
             return VehiculosViewModel(
                 altaVehiculoUseCase = altaVehiculoUseCase,
+                consultarVehiculosUseCase = consultarVehiculosUseCase,
                 obtenerUsuarioIdActual = obtenerUsuarioIdActual,
             ) as T
         }
