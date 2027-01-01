@@ -4,6 +4,7 @@ import es.uji.ei1048.rutas.data.mapper.toDomain
 import es.uji.ei1048.rutas.data.mapper.toDto
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.domain.model.RutaGuardada
+import es.uji.ei1048.rutas.domain.model.RutaNoEncontradaException
 import es.uji.ei1048.rutas.domain.model.ServidorNoDisponibleException
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,20 @@ class RutasRepositoryImpl(
             ejecutar {
                 remoteDataSource.consultarRutasGuardadas(usuarioId = usuarioId, authToken = authTokenProvider())
                     .map { it.toDomain() }
+            }
+        }
+
+    override suspend fun eliminarRutaGuardada(usuarioId: String, rutaId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            ejecutar {
+                val eliminada = remoteDataSource.eliminarRutaGuardada(
+                    usuarioId = usuarioId,
+                    rutaId = rutaId,
+                    authToken = authTokenProvider(),
+                )
+                if (!eliminada) {
+                    throw RutaNoEncontradaException()
+                }
             }
         }
 

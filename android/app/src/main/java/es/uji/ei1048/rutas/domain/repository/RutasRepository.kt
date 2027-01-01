@@ -13,4 +13,7 @@ interface RutasRepository {
 
     /** Consulta las rutas guardadas por el usuario (HU22). */
     suspend fun consultarRutasGuardadas(usuarioId: String): Result<List<RutaGuardada>>
+
+    /** Elimina una ruta guardada perteneciente al usuario (HU23). */
+    suspend fun eliminarRutaGuardada(usuarioId: String, rutaId: String): Result<Unit>
 }

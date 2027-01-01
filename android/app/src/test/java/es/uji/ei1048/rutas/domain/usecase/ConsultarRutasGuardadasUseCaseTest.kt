@@ -30,6 +30,12 @@ class ConsultarRutasGuardadasUseCaseTest {
             falloSimulado?.let { return Result.failure(it) }
             return Result.success(rutas.filter { it.usuarioId == usuarioId })
         }
+
+        override suspend fun eliminarRutaGuardada(usuarioId: String, rutaId: String): Result<Unit> {
+            falloSimulado?.let { return Result.failure(it) }
+            rutas.removeIf { it.usuarioId == usuarioId && it.id == rutaId }
+            return Result.success(Unit)
+        }
     }
 
     private lateinit var repository: FakeRutasRepository
