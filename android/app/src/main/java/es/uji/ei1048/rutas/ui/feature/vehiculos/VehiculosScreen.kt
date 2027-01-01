@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import es.uji.ei1048.rutas.domain.model.TipoEnergia
 
 /**
- * Pantalla de Alta de Vehículo (HU11).
+ * Pantalla de Alta y Listado de Vehículos (HU11, HU12).
  *
  * Componente Composable stateless: solo lee [state] y despacha [onEvent].
  * No contiene lógica de negocio ni llamadas a red/repositorios (ver ARQUITECTURA.md).
@@ -51,6 +51,10 @@ fun VehiculosScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        onEvent(VehiculosEvent.CargarVehiculos)
+    }
 
     LaunchedEffect(state.error) {
         state.error?.let { msg ->
@@ -70,7 +74,7 @@ fun VehiculosScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Alta de Vehículo", fontWeight = FontWeight.Bold) },
+                title = { Text("Vehículos", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -172,6 +176,50 @@ fun VehiculosScreen(
                     Text("Registrando...")
                 } else {
                     Text("Dar de alta vehículo")
+                }
+            }
+
+            Text(
+                text = "Mis vehículos",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            if (state.vehiculos.isEmpty() && !state.isLoading) {
+                Text(
+                    text = "Aún no tienes vehículos registrados.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                state.vehiculos.forEach { vehiculo ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = vehiculo.nombre,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            val tipoTexto = if (vehiculo.tipoEnergia == TipoEnergia.COMBUSTIBLE) {
+                                "Combustible (${vehiculo.consumo} l/100 km)"
+                            } else {
+                                "Eléctrico (${vehiculo.consumo} kWh/100 km)"
+                            }
+                            Text(
+                                text = tipoTexto,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }

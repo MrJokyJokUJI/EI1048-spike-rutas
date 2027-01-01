@@ -4,6 +4,7 @@ import es.uji.ei1048.rutas.domain.model.TipoEnergia
 import es.uji.ei1048.rutas.domain.model.Vehiculo
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.ConsultarVehiculosUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,6 +24,7 @@ class VehiculosViewModelTest {
 
     private class FakeVehiculosRepository : VehiculosRepository {
         var ultimoVehiculo: Vehiculo? = null
+        var vehiculosDevolver: Result<List<Vehiculo>>? = null
 
         override suspend fun altaVehiculo(vehiculo: Vehiculo): Result<Vehiculo> {
             ultimoVehiculo = vehiculo
@@ -30,13 +32,14 @@ class VehiculosViewModelTest {
         }
 
         override suspend fun consultarVehiculos(usuarioId: String): Result<List<Vehiculo>> {
-            return Result.success(listOfNotNull(ultimoVehiculo))
+            return vehiculosDevolver ?: Result.success(listOfNotNull(ultimoVehiculo))
         }
     }
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var repository: FakeVehiculosRepository
     private lateinit var useCase: AltaVehiculoUseCase
+    private lateinit var consultarUseCase: ConsultarVehiculosUseCase
     private lateinit var viewModel: VehiculosViewModel
 
     @Before
@@ -44,8 +47,10 @@ class VehiculosViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repository = FakeVehiculosRepository()
         useCase = AltaVehiculoUseCase(repository)
+        consultarUseCase = ConsultarVehiculosUseCase(repository)
         viewModel = VehiculosViewModel(
             altaVehiculoUseCase = useCase,
+            consultarVehiculosUseCase = consultarUseCase,
             obtenerUsuarioIdActual = { "usuario-test" },
         )
     }
@@ -102,5 +107,48 @@ class VehiculosViewModelTest {
         val state = viewModel.state.value
         assertNotNull(state.error)
         assertNull(state.vehiculoCreado)
+    }
+
+    @Test
+    fun `cargar vehiculos actualiza la lista del estado`() = runTest(testDispatcher) {
+        val lista = listOf(
+            Vehiculo(id = "v1", usuarioId = "usuario-test", nombre = "Seat Ibiza", tipoEnergia = TipoEnergia.COMBUSTIBLE, consumo = 5.6),
+            Vehiculo(id = "v2", usuarioId = "usuario-test", nombre = "MG4", tipoEnergia = TipoEnergia.ELECTRICO, consumo = 16.0),
+        )
+        repository.vehiculosDevolver = Result.success(lista)
+
+        viewModel.onEvent(VehiculosEvent.CargarVehiculos)
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertNull(state.error)
+        assertEquals(lista, state.vehiculos)
+    }
+
+    @Test
+    fun `cargar vehiculos sin sesion asigna error`() = runTest(testDispatcher) {
+        val vmSinSesion = VehiculosViewModel(
+            altaVehiculoUseCase = useCase,
+            consultarVehiculosUseCase = consultarUseCase,
+            obtenerUsuarioIdActual = { "" },
+        )
+
+        vmSinSesion.onEvent(VehiculosEvent.CargarVehiculos)
+        advanceUntilIdle()
+
+        assertNotNull(vmSinSesion.state.value.error)
+        assertEquals(emptyList<Vehiculo>(), vmSinSesion.state.value.vehiculos)
+    }
+
+    @Test
+    fun `cargar vehiculos con error del repositorio asigna error`() = runTest(testDispatcher) {
+        repository.vehiculosDevolver = Result.failure(IllegalStateException("Servidor no disponible"))
+
+        viewModel.onEvent(VehiculosEvent.CargarVehiculos)
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals("Servidor no disponible", state.error)
+        assertEquals(emptyList<Vehiculo>(), state.vehiculos)
     }
 }
