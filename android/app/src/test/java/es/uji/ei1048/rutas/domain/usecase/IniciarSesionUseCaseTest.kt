@@ -40,6 +40,16 @@ class IniciarSesionUseCaseTest {
         }
 
         override suspend fun sesionActual(): Sesion? = sesion
+
+        override suspend fun solicitarRestablecimientoPassword(email: String): String = "123456"
+
+        override suspend fun cambiarPassword(
+            email: String,
+            codigoSeguridad: String,
+            nuevaPassword: String,
+        ) {
+            usuarios[email] = nuevaPassword
+        }
     }
 
     @Test
