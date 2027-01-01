@@ -18,6 +18,7 @@ import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
 import es.uji.ei1048.rutas.domain.usecase.AltaVehiculoUseCase
+import es.uji.ei1048.rutas.domain.usecase.CambiarPasswordUseCase
 import es.uji.ei1048.rutas.domain.usecase.CerrarSesionUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarHistorialUseCase
 import es.uji.ei1048.rutas.domain.usecase.ConsultarKmVehiculoUseCase
@@ -71,6 +72,10 @@ class AppContainer(
 
     val cerrarSesionUseCase: CerrarSesionUseCase by lazy {
         CerrarSesionUseCase(authRepository = authRepository)
+    }
+
+    val cambiarPasswordUseCase: CambiarPasswordUseCase by lazy {
+        CambiarPasswordUseCase(authRepository = authRepository)
     }
 
     val authViewModelFactory: AuthViewModelFactory by lazy {

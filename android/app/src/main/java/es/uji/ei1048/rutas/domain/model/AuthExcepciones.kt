@@ -15,3 +15,11 @@ class SinSesionActivaException : AuthException("No hay ninguna sesión activa")
 class EmailYaRegistradoException : AuthException("Email ya registrado")
 
 class FormatoEmailInvalidoException : AuthException("Formato de email inválido")
+
+class CodigoVerificacionIncorrectoException : AuthException("Código de verificación incorrecto")
+
+class ContrasenasNoCoincidenException : AuthException("Las contraseñas no coinciden")
+
+class ContrasenaInvalidaException : AuthException("La contraseña debe tener al menos 6 caracteres")
+
+class UsuarioNoEncontradoException : AuthException("No existe ningún usuario con ese email")

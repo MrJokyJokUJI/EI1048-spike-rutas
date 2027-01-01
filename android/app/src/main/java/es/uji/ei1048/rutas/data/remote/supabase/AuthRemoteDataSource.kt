@@ -4,7 +4,10 @@ import es.uji.ei1048.rutas.BuildConfig
 import es.uji.ei1048.rutas.data.remote.supabase.dto.AuthErrorDto
 import es.uji.ei1048.rutas.data.remote.supabase.dto.AuthRespuestaDto
 import es.uji.ei1048.rutas.domain.model.AuthException
+import es.uji.ei1048.rutas.domain.model.CodigoVerificacionIncorrectoException
+import es.uji.ei1048.rutas.domain.model.ContrasenaInvalidaException
 import es.uji.ei1048.rutas.domain.model.EmailYaRegistradoException
+import es.uji.ei1048.rutas.domain.model.UsuarioNoEncontradoException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -13,6 +16,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 
 /**
  * Patrón Adapter: adapta Supabase Auth (GoTrue) al puerto [AuthRepository].
@@ -63,6 +67,58 @@ class AuthRemoteDataSource(
         }
     }
 
+    /**
+     * Llama a la función SQL `solicitar_restablecimiento_password` (migración 0006)
+     * para generar y registrar un código de seguridad para el email indicado (HU05).
+     */
+    suspend fun solicitarRestablecimientoPassword(email: String): String = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(mapOf("p_email" to email)).toRequestBody(jsonMediaType)
+        val request = peticionBase("/rest/v1/rpc/solicitar_restablecimiento_password")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val cuerpoRespuesta = response.body?.string().orEmpty()
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            if (!response.isSuccessful) {
+                lanzarErrorRestablecimiento(cuerpoRespuesta, response.code)
+            }
+            runCatching { json.decodeFromString<String>(cuerpoRespuesta) }
+                .getOrElse { cuerpoRespuesta.trim().trim('"') }
+        }
+    }
+
+    /**
+     * Llama a la función SQL `cambiar_password_con_codigo` (migración 0006) para
+     * validar el código de verificación y actualizar el hash de la contraseña (HU05).
+     */
+    suspend fun cambiarPassword(
+        email: String,
+        codigoSeguridad: String,
+        nuevaPassword: String,
+    ) = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(
+            mapOf(
+                "p_email" to email,
+                "p_codigo" to codigoSeguridad,
+                "p_nueva_password" to nuevaPassword,
+            ),
+        ).toRequestBody(jsonMediaType)
+        val request = peticionBase("/rest/v1/rpc/cambiar_password_con_codigo")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val cuerpoRespuesta = response.body?.string().orEmpty()
+            if (response.code >= 500) {
+                throw IOException("Supabase no disponible (${response.code})")
+            }
+            if (!response.isSuccessful) {
+                lanzarErrorRestablecimiento(cuerpoRespuesta, response.code)
+            }
+        }
+    }
+
     private fun peticionBase(path: String): Request.Builder {
         comprobarConfiguracion()
         return Request.Builder()
@@ -97,6 +153,24 @@ class AuthRemoteDataSource(
             throw EmailYaRegistradoException()
         }
         throw AuthException("Error en Supabase Auth ($codigo): $mensaje")
+    }
+
+    private fun lanzarErrorRestablecimiento(cuerpo: String, codigo: Int): Nothing {
+        val error = runCatching { json.decodeFromString<AuthErrorDto>(cuerpo) }.getOrNull()
+        val mensaje = listOfNotNull(error?.msg, error?.message, error?.errorDescription)
+            .firstOrNull { it.isNotBlank() }
+            ?: cuerpo.ifBlank { "sin detalle" }
+
+        when {
+            mensaje.contains("CODIGO_VERIFICACION_INCORRECTO", ignoreCase = true) ->
+                throw CodigoVerificacionIncorrectoException()
+            mensaje.contains("USUARIO_NO_ENCONTRADO", ignoreCase = true) ->
+                throw UsuarioNoEncontradoException()
+            mensaje.contains("CONTRASENA_INVALIDA", ignoreCase = true) ->
+                throw ContrasenaInvalidaException()
+            else ->
+                throw AuthException("Error en Supabase Auth ($codigo): $mensaje")
+        }
     }
 
     private fun comprobarConfiguracion() {
