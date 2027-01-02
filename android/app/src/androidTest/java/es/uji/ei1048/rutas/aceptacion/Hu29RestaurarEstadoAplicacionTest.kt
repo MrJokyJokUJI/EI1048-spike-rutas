@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import es.uji.ei1048.rutas.BuildConfig
+import es.uji.ei1048.rutas.data.local.AuthLocalDataSource
 import es.uji.ei1048.rutas.data.local.PreferenciasLocalDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
@@ -31,6 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,6 +92,7 @@ class Hu29RestaurarEstadoAplicacionTest {
 
     // Token de la sesión del usuario de prueba, necesario para las políticas RLS de Supabase
     private var token: String? = null
+    private var usuarioIdCreado: String? = null
 
     @Before
     fun setUp() {
@@ -159,9 +162,17 @@ class Hu29RestaurarEstadoAplicacionTest {
         val preferencias: PreferenciasRepository,
     )
 
+    /** Limpia el estado local persistido para no afectar a otras pruebas del mismo proceso. */
+    @After
+    fun tearDown() = runBlocking {
+        AuthLocalDataSource(context).borrar()
+        usuarioIdCreado?.let { PreferenciasLocalDataSource(context).borrar(it) }
+    }
+
     private suspend fun iniciarSesionDePrueba(): Sesion {
         val sesion = authRepository.registrar(email, password)
         token = sesion.token
+        usuarioIdCreado = sesion.usuarioId
         assertNotNull("La sesión debe tener token", sesion.token)
         assertNotNull("Debe existir una sesión activa", authRepository.sesionActual())
         return sesion
