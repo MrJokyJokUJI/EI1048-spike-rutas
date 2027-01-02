@@ -1,16 +1,20 @@
 package es.uji.ei1048.rutas.di
 
 import es.uji.ei1048.rutas.BuildConfig
+import es.uji.ei1048.rutas.data.local.AuthLocalDataSource
+import es.uji.ei1048.rutas.data.local.PreferenciasLocalDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.AuthRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.LugaresRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.RutasRemoteDataSource
 import es.uji.ei1048.rutas.data.remote.supabase.VehiculosRemoteDataSource
 import es.uji.ei1048.rutas.data.repository.AuthRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.LugaresRepositoryImpl
+import es.uji.ei1048.rutas.data.repository.PreferenciasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.RutasRepositoryImpl
 import es.uji.ei1048.rutas.data.repository.VehiculosRepositoryImpl
 import es.uji.ei1048.rutas.domain.repository.AuthRepository
 import es.uji.ei1048.rutas.domain.repository.LugaresRepository
+import es.uji.ei1048.rutas.domain.repository.PreferenciasRepository
 import es.uji.ei1048.rutas.domain.repository.RutasRepository
 import es.uji.ei1048.rutas.domain.repository.VehiculosRepository
 import es.uji.ei1048.rutas.domain.usecase.AltaLugarPorCoordenadasUseCase
@@ -49,8 +53,15 @@ class AppContainer(
         )
     }
 
+    val authLocalDataSource: AuthLocalDataSource by lazy {
+        AuthLocalDataSource()
+    }
+
     val authRepository: AuthRepository by lazy {
-        AuthRepositoryImpl(remoteDataSource = authRemoteDataSource)
+        AuthRepositoryImpl(
+            remoteDataSource = authRemoteDataSource,
+            localDataSource = authLocalDataSource,
+        )
     }
 
     val registrarUseCase: RegistrarUseCase by lazy {
@@ -156,5 +167,14 @@ class AppContainer(
             consultarRutasGuardadasUseCase = consultarRutasGuardadasUseCase,
             obtenerUsuarioIdActual = sesionUsuarioIdProvider,
         )
+    }
+
+    // --- Preferencias locales y restauración (HU26–HU29) ---
+    val preferenciasLocalDataSource: PreferenciasLocalDataSource by lazy {
+        PreferenciasLocalDataSource()
+    }
+
+    val preferenciasRepository: PreferenciasRepository by lazy {
+        PreferenciasRepositoryImpl(localDataSource = preferenciasLocalDataSource)
     }
 }
