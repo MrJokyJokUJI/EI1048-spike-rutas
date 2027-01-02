@@ -1,6 +1,7 @@
 package es.uji.ei1048.rutas
 
 import android.app.Application
+import android.content.Context
 import es.uji.ei1048.rutas.di.AppContainer
 
 /**
@@ -17,6 +18,13 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        appContext = this
         container = AppContainer()
+    }
+
+    companion object {
+        /** Contexto de aplicación para los DataSources locales (HU29). */
+        lateinit var appContext: Context
+            private set
     }
 }
