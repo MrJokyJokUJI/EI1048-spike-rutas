@@ -9,7 +9,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import es.uji.ei1048.rutas.App
 import es.uji.ei1048.rutas.di.AppContainer
+import es.uji.ei1048.rutas.domain.model.Sesion
 import es.uji.ei1048.rutas.ui.feature.auth.AuthScreen
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModel
 import es.uji.ei1048.rutas.ui.feature.auth.AuthViewModelFactory
@@ -57,9 +62,15 @@ fun AppNav(
 
     val navController = rememberNavController()
 
+    // HU29: si hay sesión persistida al abrir, se entra directamente en la app
+    var sesionRestaurada by remember { mutableStateOf<Sesion?>(null) }
+    LaunchedEffect(container) {
+        sesionRestaurada = container.authRepository.sesionActual()
+    }
+
     NavHost(
         navController = navController,
-        startDestination = Destinos.AUTH,
+        startDestination = if (sesionRestaurada != null) Destinos.INICIO else Destinos.AUTH,
     ) {
         composable(Destinos.AUTH) {
             AuthRoute(

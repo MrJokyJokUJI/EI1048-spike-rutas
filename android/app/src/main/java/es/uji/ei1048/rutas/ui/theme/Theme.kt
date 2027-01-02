@@ -26,8 +26,8 @@ private val EsquemaOscuro = darkColorScheme(
 )
 
 /**
- * Tema de la aplicación. De momento sigue el tema del sistema; HU28 lo
- * conectará con las preferencias persistidas (DataStore).
+ * Tema de la aplicación. Por defecto sigue el tema del sistema; `MainActivity`
+ * pasa el valor persistido en DataStore para restaurar el aspecto al abrir (HU29).
  */
 @Composable
 fun RutasTheme(
